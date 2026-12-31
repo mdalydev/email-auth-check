@@ -1,26 +1,30 @@
-import email, email.parser, email.policy, email.utils
+import email, email.utils
+import dns.resolver
+import reader, auth_return
 
-with open("unifi-test.eml", "rb") as f:
-    m = email.message_from_binary_file(f, policy=email.policy.default)
+rp_non_existent = False
+rp_empty = False
+eml = "unifi-test.eml"
 
-rp = m.get("Return-Path")
+m = reader.eml_read(eml)
 
-print(m["From"].addresses[0].addr_spec)
+d = auth_return.get_auth(m)
 
-if rp is None:
-    rp_non_existent = True
-    print("Return-Path does not exist")
-elif rp.strip() == "<>":
-    rp_empty = True
-    print("Return-Path is empty")
-else:
-    print(email.utils.parseaddr(rp)[1])
+# NEED MORE ERROR HANDLING
+# DNS Piece:
+from_domain = d["from-domain"]
+r_dmarc_policy = dns.resolver.resolve('_dmarc.' + from_domain, 'TXT')
 
+dmarc = ("".join(i.decode() for i in r_dmarc_policy[0].strings)).rstrip(";")
 
+dmarc_tags = dict(i.strip().split("=", 1) for i in (dmarc.split(";")))
 
+print(dmarc_tags)
 
+# need to build a response out if it responds with NX domain as well.
 
-
-
-# for r in m.get_all("Received"):
-#    print(r)
+#if "v=DMARC1" not in s_dmarc_policy:
+#    print("No DMARC record" + "\n")
+#else:
+#    print (s_dmarc_policy + "\n")
+  
