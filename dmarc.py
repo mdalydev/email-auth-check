@@ -25,10 +25,14 @@ def get_dmarc(d):
 
     dmarc = ("".join(i.decode() for i in response[0].strings)).rstrip(";")
     if "V=DMARC1" in dmarc.upper():
-        dmarc_tags = {}
+        dmarc_tags = {
+            "adkim": "r",
+            "aspf": "r",
+        }
         for piece in dmarc.split(";"):
-            k, v = piece.strip().split("=", 1)
-            dmarc_tags[k.lower()] = v
+            if piece.strip():
+                k, v = piece.strip().split("=", 1)
+                dmarc_tags[k.lower()] = v
         return {
             'status': "ANSWER",
             'tags': dmarc_tags,
