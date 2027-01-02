@@ -45,9 +45,9 @@ def parse_auth_reports(auth):
                 'result': result,
                 'scope': scope,
             })
-        elif i.strip().startswith("dmarc="): # DMARC CLAUSE
+        elif i.strip().lower().startswith("dmarc="): # DMARC CLAUSE
             result, domain, method = "", "", ""
-            for x in i.strip().split():
+            for x in i.strip().lower().split():
                 if x.startswith("dmarc="):
                     method = x.split("=")[0]
                     result = x.split("=")[1]
@@ -58,3 +58,4 @@ def parse_auth_reports(auth):
                 'domain': domain,
                 'result': result,
             })
+    return pf

@@ -11,7 +11,7 @@ def get_dmarc(d):
             'status': "NXDOMAIN",
             'tags': None,
         }
-    except dns.resolver.NoNameservers:#Backup nameserver option later on down the road.
+    except dns.resolver.NoNameservers:# Backup nameserver option later on down the road.
         return {
             'status': "SERVFAIL",
             'tags': None,
@@ -32,7 +32,7 @@ def get_dmarc(d):
         for piece in dmarc.split(";"):
             if piece.strip():
                 k, v = piece.strip().split("=", 1)
-                dmarc_tags[k.lower()] = v
+            dmarc_tags[k.lower()] = v
         return {
             'status': "ANSWER",
             'tags': dmarc_tags,
